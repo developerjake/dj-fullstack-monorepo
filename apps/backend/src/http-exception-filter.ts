@@ -1,7 +1,7 @@
 import type { Response } from 'express';
 
 import { ArgumentsHost, Catch, HttpStatus, type HttpServer } from '@nestjs/common';
-import type { AbstractHttpAdapter } from '@nestjs/core/adapters';
+import type { AbstractHttpAdapter } from '@nestjs/core';
 import { MESSAGES } from '@nestjs/core/constants';
 import { SentryGlobalFilter } from '@sentry/nestjs/setup';
 

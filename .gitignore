@@ -9,3 +9,6 @@ coverage
 Docker/data
 .pnpm-store
 .turbo
+*.bak
+*.bak.*
+*~

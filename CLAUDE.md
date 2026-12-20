@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is this project?
 
-This repository is a full-stack monorepo template/starter. The backend is NestJS 11 (Express), the frontend is React 19 + Vite 7. Development runs in Docker Compose with hot reload.
+This repository is a full-stack monorepo template/starter. The backend is NestJS 12 (Express), the frontend is React 19 + Vite 8. Development runs in Docker Compose with hot reload.
 
 ## Tech Stack
 
 - **Monorepo:** pnpm workspaces + Turborepo
 - **Backend:** NestJS, Pino logging, optional Sentry + Loki
-- **Frontend:** React 19, Vite 7, Vitest, Storybook
+- **Frontend:** React 19, Vite 8, Vitest 5, Storybook 11
 - **Dev environment:** Docker Compose (watch mode)
-- **Package manager:** pnpm 10.13.1 (enforced), Node 24
+- **Package manager:** pnpm 12.30.1 (enforced), Node 26
 
 ## Common Commands
 
@@ -87,7 +87,7 @@ The Vite dev server proxies `/api` → `http://backend:3000` (the Docker service
 
 Watch mode hot-reloads on changes to `.ts`/`.tsx` files in `src/` and `test/`.
 
-Backend requires a `.env` file (copy from `.env.example`). Key vars: `PORT`, `NODE_ENV`, `CORS_ORIGIN`, `SENTRY_DSN`, `LOKI_HOST`, `LOKI_LABEL_APP`.
+Backend requires a `.env` file (copy from `.env.example`). Key vars: `PORT`, `NODE_ENV`, `CORS_ORIGIN`, `SENTRY_DSN`, `LOKI_URL`, `LOKI_SERVICE_NAME`.
 
 ### CI
 
@@ -97,5 +97,5 @@ Backend requires a `.env` file (copy from `.env.example`). Key vars: `PORT`, `NO
 
 - Line length: 100 chars (both apps)
 - Backend ESLint: `@typescript-eslint/no-explicit-any` is off; `no-floating-promises` and `no-unsafe-argument` are warnings
-- Frontend ESLint: flat config (ESLint v9), React hooks + React refresh plugins
-- Prettier config lives in `apps/backend/.prettierrc`; frontend formatting is via ESLint Prettier plugin
+- Frontend ESLint: flat config (ESLint v10), React hooks + React refresh plugins
+- Prettier config lives in `apps/backend/.prettierrc`; frontend lint uses a 100-character `max-len` rule
