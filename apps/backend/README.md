@@ -10,7 +10,7 @@ From the repo root:
 |---------|--------------|
 | `pnpm backend:dev` | Nest watch mode (`start:dev`) |
 | `pnpm backend:build` | Production build |
-| `pnpm backend:test` | Jest unit tests |
+| `pnpm backend:test` | Jest unit tests (`--experimental-vm-modules` so Jest can load NestJS 12 ESM packages) |
 | `pnpm backend:test:e2e` | Jest e2e (`test/` + `/api` prefix) |
 | `pnpm backend:lint` | ESLint with `--fix` |
 | `pnpm backend:typecheck` | `tsc --noEmit` |

@@ -1,6 +1,6 @@
 # Frontend
 
-React 19 + Vite app for this monorepo. Prefer the [root README](../../README.md) for workspace setup, Docker, and CI.
+React 19 + Vite 8 app for this monorepo. Prefer the [root README](../../README.md) for workspace setup, Docker, and CI.
 
 ## Local commands
 

@@ -5,8 +5,6 @@
 x-backend-watch: &backend-watch
   watch:
     - action: rebuild
-      path: ./.npmrc
-    - action: rebuild
       path: ./package.json
     - action: rebuild
       path: ./pnpm-lock.yaml
@@ -31,8 +29,6 @@ x-backend-watch: &backend-watch
 
 x-frontend-watch: &frontend-watch
   watch:
-    - action: rebuild
-      path: ./.npmrc
     - action: rebuild
       path: ./package.json
     - action: rebuild

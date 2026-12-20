@@ -9,8 +9,8 @@ Follow these steps to clone the repo and run the full stack locally.
 | Tool | Version / notes |
 |------|-----------------|
 | **Git** | Any recent version |
-| **Node.js** | **24.x** (see `.nvmrc`; matches [CI](#continuous-integration)) |
-| **pnpm** | **10.x** — root `package.json` sets `"packageManager": "pnpm@10.13.1"`. Enable with `corepack enable`, then `pnpm install` (or `corepack prepare pnpm@10.13.1 --activate`) |
+| **Node.js** | **26.x** (see `.nvmrc`; matches [CI](#continuous-integration)) |
+| **pnpm** | **12.x** — root `package.json` sets `"packageManager": "pnpm@12.30.1"`. Install with `npm install -g pnpm@12.30.1`, then `pnpm install`. Node 26 no longer bundles Corepack. |
 | **Docker Desktop** (or Docker Engine + Compose v2) | Required for the recommended `pnpm dev` path |
 
 Turbo is installed as a workspace dependency; you do not install it globally.
@@ -124,7 +124,7 @@ After a fresh clone, this is a solid “everything works” pass:
 
 ## Prerequisites (summary)
 
-Same tools as [Getting started](#getting-started): Node 24, pnpm 10.13.1 via Corepack, Docker for `pnpm dev`, and Turbo via workspace `devDependencies`.
+Same tools as [Getting started](#getting-started): Node 26, pnpm 12.30.1, Docker for `pnpm dev`, and Turbo via workspace `devDependencies`.
 
 ## Project layout
 
@@ -133,18 +133,16 @@ Same tools as [Getting started](#getting-started): Node 24, pnpm 10.13.1 via Cor
 | `apps/backend`             | NestJS API ([Nest CLI](https://docs.nestjs.com/))                                                                                                                    |
 | `apps/frontend`            | React + Vite + TypeScript                                                                                                                                            |
 | `apps/frontend/.storybook` | [Storybook](https://storybook.js.org/) config                                                                                                                        |
-| `pnpm-workspace.yaml`      | Workspace packages (`apps/*`)                                                                                                                                        |
+| `pnpm-workspace.yaml`      | Workspace packages (`apps/*`) and pnpm settings (`allowBuilds`, hoist patterns)                                                                                      |
 | `turbo.json`               | [Turborepo](https://turborepo.com/) task pipeline                                                                                                                    |
 | `.github/dependabot.yml`   | [Dependabot version updates](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/about-dependabot-version-updates) (npm, Actions, Docker) |
 | `CLAUDE.md`                | [Claude Code](https://claude.ai/code) repo guidance (stack, commands, conventions)                                                                                   |
-| `.claude/`                 | Claude Code project settings (permissions, hooks, etc.)                                                                                                              |
 
 ## Claude Code
 
 This repository is set up for [Claude Code](https://claude.ai/code): [`CLAUDE.md`](./CLAUDE.md) gives the
-assistant context about the monorepo, and [`.claude/`](./.claude) stores project-level configuration you can
-version or keep local (for example tool permissions). If you use this repo as a template, update or replace both
-to match your workflow.
+assistant context about the monorepo. If you use this repo as a template, update or replace that file to match
+your workflow.
 
 ## Overview
 
@@ -235,7 +233,7 @@ Copy `apps/backend/.env.example` → `apps/backend/.env`. Comments in the exampl
 | `SENTRY_ENVIRONMENT` | No | Sentry environment tag (falls back to `NODE_ENV`) |
 | `SENTRY_RELEASE` | No | Sentry release string |
 | `SENTRY_TRACES_SAMPLE_RATE` | No | Trace sample rate `0`–`1` (defaults: `1` in development, `0.2` in production) |
-| `SENTRY_SEND_DEFAULT_PII` | No | Set `true` only to opt into Sentry “default PII” (e.g. client IP) |
+| `SENTRY_SEND_DEFAULT_PII` | No | Set `true` only to opt into Sentry’s broader default data collection (e.g. client IP, cookies, request bodies). Leave `false` to keep the previous restrictive defaults. |
 | `LOKI_URL` | No | Empty = logs to stdout only |
 | `LOKI_USERNAME` / `LOKI_WRITE_API_KEY` | No | Basic auth for Loki push (e.g. Grafana Cloud) |
 | `LOKI_SERVICE_NAME` | No | Loki `service` label |
@@ -258,7 +256,7 @@ GitHub Actions runs on every **push** and **pull request** targeting `main` (see
 | **Backend**  | Install (`pnpm install --frozen-lockfile`), **lint + typecheck** (`turbo run lint:ci typecheck --filter=backend`), **unit + e2e tests** (`turbo run test test:e2e --filter=backend`), **build** (`pnpm backend:build`).        |
 | **Frontend** | Same install, **lint + typecheck** (`turbo run lint:ci typecheck --filter=frontend`), **Playwright Chromium** install for Vitest/Storybook browser tests, **tests** (`pnpm frontend:test`), **build** (`pnpm frontend:build`). |
 
-Workflow env pins **Node** and **pnpm** (`NODE_VERSION`, `PNPM_VERSION`, aligned with root `packageManager` and `.nvmrc`). Each job uses [pnpm/action-setup](https://github.com/pnpm/action-setup) v6, then [actions/cache](https://github.com/actions/cache) on the **pnpm store** (keyed by OS, Node version, and `pnpm-lock.yaml`) so installs reuse downloaded packages when the lockfile is unchanged.
+Workflow env pins **Node** and **pnpm** (`NODE_VERSION`, `PNPM_VERSION`, aligned with root `packageManager` and `.nvmrc`). Each job uses [pnpm/action-setup](https://github.com/pnpm/action-setup) v6, then [actions/cache](https://github.com/actions/cache) v6 on the **pnpm store** (keyed by OS, Node version, and `pnpm-lock.yaml`) so installs reuse downloaded packages when the lockfile is unchanged.
 
 Jobs run in **parallel** on `ubuntu-latest`. New pushes cancel older runs on the same branch or PR. Quality gates use **`lint:ci`** (read-only) and **`typecheck`** via **Turbo**; see root `package.json` and each app’s `package.json` for script definitions.
 
@@ -288,7 +286,7 @@ After cloning, rename and search-replace branding so the new project is yours. T
 - [ ] **`apps/backend/.env` and `.env.example`** — update `SERVICE_NAME`, `LOKI_SERVICE_NAME`, `SENTRY_RELEASE`, and any placeholder branding.
 - [ ] **This `README.md`** — title, overview, clone path in Getting started, and links.
 - [ ] **`LICENSE`** — update the copyright line (or replace with your preferred license).
-- [ ] **`CLAUDE.md` and `.claude/`** — update or drop [Claude Code](https://claude.ai/code) guidance and project settings if you do not use Claude (optional).
+- [ ] **`CLAUDE.md`** — update or drop [Claude Code](https://claude.ai/code) guidance if you do not use Claude (optional).
 - [ ] **Storybook** — update `apps/frontend/.storybook` or story titles if you rebrand (optional).
 - [ ] **Docker / CI** — image names, registry paths, or compose project names if you add them later (current compose uses generic service names `backend` / `frontend`).
 - [ ] **GitHub labels** — create **`dependencies`**, **`javascript`**, **`github-actions`**, and **`docker`** (see [Dependency updates (Dependabot)](#dependency-updates-dependabot)); enable **Dependabot version updates** in repo settings.
